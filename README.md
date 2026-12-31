@@ -1,0 +1,62 @@
+# Alumnx AI Labs Assistant
+
+A WhatsApp-style web agent for the Alumnx AI FDE Talent Hunt.
+
+**Live app:** https://alumnx-agent-0039.onrender.com (free hosting: the first visit can take about a minute)
+
+## Features
+- Answers from the Alumnx Knowledge Base, shows the source sections, and says when it does not know
+- Saved chat history
+- Resume upload (PDF or .docx), job search through Alumnx Jobs MCP, and its own ranking with matched skills, missing skills and a reason
+- Tokens and estimated cost for each stage, reply and conversation
+- Happy / Neutral / Not happy feedback, with AI-evaluated sentiment when none is given
+- Admin dashboard at `/dashboard` with question types, sentiment, usage, knowledge gaps and missing skills
+
+## How it works
+1. The Knowledge Base is split by its headings.
+2. A routing call picks up to 3 sections and labels the question type and sentiment.
+3. The answer call receives only those sections and recent chat.
+4. For jobs, the MCP search results are re-ranked by the model. Only links returned by the portal are shown.
+
+## Choices
+- **Gemini 3.1 Flash-Lite:** low cost, and enough for short, well-defined tasks.
+- **No vector database:** the Knowledge Base is small, so section titles are enough.
+- **Flask and Render instead of the planned Next.js and Vercel:** one Python codebase was quicker to build and test in the time available.
+- **Supabase Postgres:** history survives server restarts.
+
+## Security and privacy
+- Keys, the MCP link and the database URL are environment variables.
+- The agent only calls the two job search tools, never `post_job`.
+- Resume files are not saved. The first line (name), emails, phone numbers and links are removed before the text is sent out. This is basic pattern matching, so test with a made-up resume.
+- The dashboard is password protected.
+
+## Run locally
+Python 3.11.
+
+```
+pip install -r requirements.txt
+```
+
+Create `.env`:
+
+```
+GEMINI_FDE_TALENT_HUNT_KEY=
+ALUMNX_MCP_URL=
+ADMIN_PASSWORD=
+DATABASE_URL=
+```
+
+`DATABASE_URL` is optional; without it a local SQLite file is used.
+
+```
+python app.py
+```
+
+Open http://127.0.0.1:5050. The dashboard username is `admin`.
+
+`app.py` is the web app, `dashboard.py` the feedback and analytics, `pg.py` the database connection, and `chatbot.py` an early terminal version.
+
+## Limitations
+- There is no per-user message limit yet.
+- Scanned (image-only) resumes cannot be read.
+- Costs are estimates based on $0.25 per million input tokens and $1.50 per million output tokens.
