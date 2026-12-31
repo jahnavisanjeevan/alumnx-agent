@@ -143,3 +143,34 @@ def register(app, database):
         db.close()
         if used >= 100:
             return jsonify(error="Daily message limit reached. Please try again tomorrow."), 429
+
+SCRIPT += """
+<script>
+(() => {
+  const ids = JSON.parse(localStorage.getItem("chats") || "[]");
+  if (!ids.includes(user)) ids.push(user);
+  localStorage.setItem("chats", JSON.stringify(ids));
+  const bar = document.createElement("div");
+  bar.style.cssText = "display:flex;gap:8px;padding:8px;background:#064c44";
+  const list = document.createElement("select");
+  list.style.cssText = "flex:1;min-width:0;padding:6px";
+  const add = document.createElement("button");
+  add.type = "button";
+  add.textContent = "New chat";
+  add.style.padding = "6px 12px";
+  const go = id => { localStorage.setItem("user", id); location.reload(); };
+  add.onclick = () => go(crypto.randomUUID());
+  list.onchange = () => go(list.value);
+  bar.append(list, add);
+  document.querySelector("header").after(bar);
+  ids.forEach((id, n) => {
+    const option = new Option("Chat " + (n + 1), id, false, id === user);
+    list.append(option);
+    fetch("/history?user=" + id).then(r => r.json()).then(h => {
+      const first = h.find(m => m.role === "user");
+      if (first) option.textContent = "Chat " + (n + 1) + ": " + first.text.slice(0, 40);
+    });
+  });
+})();
+</script>
+"""
