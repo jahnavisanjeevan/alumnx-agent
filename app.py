@@ -337,5 +337,8 @@ database = pg.choose(database)
 import dashboard
 dashboard.register(app, database)
 
+import extras
+extras.apply(globals())
+
 if __name__ == "__main__":
     app.run(debug=False, port=5050)
