@@ -60,3 +60,10 @@ Open http://127.0.0.1:5050. The dashboard username is `admin`.
 - The app accepts 100 messages a day in total.
 - Scanned (image-only) resumes cannot be read.
 - Costs are estimates based on $0.25 per million input tokens and $1.50 per million output tokens.
+
+## Changes from the submitted design
+- Flask and Render instead of Next.js and Vercel.
+- No user login; chats are tied to the browser. The dashboard has a password.
+- One messages table, and fewer modules than planned.
+- Chunks follow headings, so sizes vary and success stories share one chunk.
+- Resume skills are analysed in the same call as job ranking.
