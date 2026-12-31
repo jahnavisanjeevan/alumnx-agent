@@ -332,6 +332,8 @@ form.onsubmit = async e => {
 </script>
 """
 
+import pg
+database = pg.choose(database)
 import dashboard
 dashboard.register(app, database)
 
