@@ -132,3 +132,14 @@ def register(app, database):
         rows = db.execute("SELECT user, role, text, info, time FROM messages ORDER BY rowid").fetchall()
         db.close()
         return build(rows)
+    @app.before_request
+    def daily_limit():
+        from datetime import datetime, timezone
+        if request.path not in ("/chat", "/upload"):
+            return None
+        db = database()
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        used = db.execute("SELECT count(*) FROM messages WHERE role=? AND time>=?", ("user", today)).fetchone()[0]
+        db.close()
+        if used >= 100:
+            return jsonify(error="Daily message limit reached. Please try again tomorrow."), 429

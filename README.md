@@ -57,6 +57,6 @@ Open http://127.0.0.1:5050. The dashboard username is `admin`.
 `app.py` is the web app, `dashboard.py` the feedback and analytics, `pg.py` the database connection, and `chatbot.py` an early terminal version.
 
 ## Limitations
-- There is no per-user message limit yet.
+- The app accepts 100 messages a day in total.
 - Scanned (image-only) resumes cannot be read.
 - Costs are estimates based on $0.25 per million input tokens and $1.50 per million output tokens.
