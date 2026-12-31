@@ -1,0 +1,7 @@
+flask
+google-genai
+python-dotenv
+mcp<2
+pypdf
+python-docx
+gunicorn

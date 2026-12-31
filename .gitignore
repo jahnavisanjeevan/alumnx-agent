@@ -1,0 +1,9 @@
+.env
+*.db
+*.docx
+*.pdf
+__pycache__/
+agent.py
+chat.py
+tools.py
+fix.py
