@@ -174,3 +174,18 @@ SCRIPT += """
 })();
 </script>
 """
+
+SCRIPT += """
+<style>
+@media (min-width: 850px) {
+  body { margin: 0 auto 0 250px; }
+  header + div { position: fixed; top: 0; bottom: 0; left: 0; width: 230px; flex-direction: column; }
+  header + div button { order: -1; }
+  header + div select { border: 0; border-radius: 6px; font-size: 14px; }
+  header + div option { padding: 10px 6px; }
+}
+</style>
+<script>
+if (window.innerWidth >= 850) document.querySelector("header + div select").size = 20;
+</script>
+"""
