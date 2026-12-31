@@ -9,7 +9,7 @@ from flask import Response, jsonify, request
 CHOICES = ("Happy", "Neutral", "Not happy")
 
 SCRIPT = """
-<style>.fb{margin:6px 4px 0 0;padding:2px 8px;font-size:12px;background:#eee;color:#111}
+<style>.fb{margin:6px 4px 0 0;padding:2px 8px;font-size:18px;background:#eee;color:#111}
 .fb.on{background:#075e54;color:#fff}</style>
 <script>
 function addButtons() {
@@ -18,7 +18,7 @@ function addButtons() {
     const text = [...div.childNodes].filter(n => n.nodeName !== "SMALL").map(n => n.textContent).join("");
     for (const value of ["Happy", "Neutral", "Not happy"]) {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "fb"; b.textContent = value;
+      b.type = "button"; b.className = "fb"; b.textContent = String.fromCodePoint({Happy: 128522, Neutral: 128528, "Not happy": 128577}[value]); b.title = value;
       b.onclick = async () => {
         const r = await fetch("/feedback", {method: "POST",
           headers: {"Content-Type": "application/json"},
