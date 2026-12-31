@@ -164,11 +164,11 @@ SCRIPT += """
   bar.append(list, add);
   document.querySelector("header").after(bar);
   ids.forEach((id, n) => {
-    const option = new Option("Chat " + (n + 1), id, false, id === user);
-    list.append(option);
+    const option = new Option("New chat", id, false, id === user);
+    list.prepend(option);
     fetch("/history?user=" + id).then(r => r.json()).then(h => {
       const first = h.find(m => m.role === "user");
-      if (first) option.textContent = "Chat " + (n + 1) + ": " + first.text.slice(0, 40);
+      if (first) option.textContent = first.text.slice(0, 32);
     });
   });
 })();
