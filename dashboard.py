@@ -650,33 +650,16 @@ SCRIPT += """
 </script>
 """
 
-SCRIPT += """
-<style>
-#form { background: transparent !important; position: relative; z-index: 5; margin-top: -68px; padding: 8px 8px 12px; }
-#chat { padding-bottom: 80px !important; }
-.pill, #form button[title=Speak], #form button[title=Send] { box-shadow: 0 1px 3px rgba(0,0,0,.2); }
-</style>
-"""
 
 SCRIPT += """
 <style>
-body #form, body form#form { background: none !important; border: 0 !important; box-shadow: none !important; margin-top: -72px !important; position: relative; z-index: 5; }
-body #chat { padding-bottom: 84px !important; }
+#chat { scrollbar-width: none; padding-bottom: 84px !important; }
+#chat::-webkit-scrollbar { display: none; }
+body form#form { background: transparent !important; position: relative; z-index: 5; margin-top: -72px; padding: 8px 8px 12px; }
+.pill, #form button[title=Speak], #form button[title=Send] { box-shadow: 0 2px 5px rgba(0,0,0,.2); }
+.msg { border-radius: 18px; padding: 9px 16px; box-shadow: 1px 2px 4px rgba(0,0,0,.18); }
+.msg.user { background: linear-gradient(#e6fbc8, #d3efb3); border-top-right-radius: 4px; }
+.msg.assistant { background: linear-gradient(#ffffff, #eaf3f5); border-top-left-radius: 4px; }
+.msg.user::before { border-top-color: #e6fbc8; }
 </style>
-"""
-
-SCRIPT += """
-<script>
-(() => {
-  /* FLOATBAR */
-  const look = getComputedStyle(chat);
-  document.documentElement.style.background = "#efeae2";
-  document.body.style.background = "#efeae2 " + look.backgroundImage;
-  document.body.style.backgroundSize = look.backgroundSize;
-  chat.style.setProperty("background", "transparent", "important");
-  chat.style.setProperty("padding-bottom", "14px", "important");
-  form.style.setProperty("background", "transparent", "important");
-  form.style.setProperty("margin-top", "0", "important");
-})();
-</script>
 """
