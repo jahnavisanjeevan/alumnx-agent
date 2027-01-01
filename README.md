@@ -69,3 +69,5 @@ Open http://127.0.0.1:5050. The dashboard username is `admin`.
 - Resume skills are analysed in the same call as job ranking.
 
 Tap a reply to see its source, tokens and cost.
+
+Stage-wise tokens and cost are on the dashboard. Source sections are recorded but hidden in the chat.
