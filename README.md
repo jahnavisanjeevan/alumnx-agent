@@ -67,3 +67,5 @@ Open http://127.0.0.1:5050. The dashboard username is `admin`.
 - One messages table, and fewer modules than planned.
 - Chunks follow headings, so sizes vary and success stories share one chunk.
 - Resume skills are analysed in the same call as job ranking.
+
+Tap a reply to see its source, tokens and cost.

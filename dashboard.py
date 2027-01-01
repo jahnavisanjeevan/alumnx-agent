@@ -189,3 +189,160 @@ SCRIPT += """
 if (window.innerWidth >= 850) document.querySelector("header + div select").size = 20;
 </script>
 """
+
+SCRIPT += """
+<style>
+body { background: #efeae2; }
+header { position: relative; padding: 10px 14px 10px 66px; min-height: 40px; font-weight: 600; }
+header::before { content: "A"; position: absolute; left: 14px; top: 10px; width: 40px; height: 40px;
+  border-radius: 50%; background: #fff; color: #075e54; font-size: 22px; line-height: 40px; text-align: center; }
+header small { font-weight: 400; font-size: 12px; }
+#chat { background: radial-gradient(#d9d2c7 1.2px, transparent 1.3px) 0 0 / 22px 22px #efeae2; padding: 14px 18px; }
+.msg { position: relative; font-size: 14.5px; line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,.15); }
+.msg::before { content: ""; position: absolute; top: 0; left: -8px; border-top: 10px solid #fff; border-left: 8px solid transparent; }
+.msg.user { background: #d9fdd3; border-top-right-radius: 0; }
+.msg.assistant { border-top-left-radius: 0; }
+.msg.user::before { left: auto; right: -8px; border-left: 0; border-top-color: #d9fdd3; border-right: 8px solid transparent; }
+.msg.user::after { content: var(--tick); display: block; text-align: right; font-size: 11px; color: #34b7f1; letter-spacing: -3px; }
+#form { background: #f0f2f5; align-items: center; }
+#form input { border-radius: 24px; outline: none; }
+#form button[type=button] { background: none; color: #54656f; font-size: 22px; padding: 0 6px; }
+#form button:last-child { width: 46px; height: 46px; border-radius: 50%; padding: 0; font-size: 20px; background: #00a884; }
+</style>
+<script>
+document.documentElement.style.setProperty("--tick", JSON.stringify(String.fromCharCode(10003, 10003)));
+const send = document.querySelector("#form button:last-child");
+send.textContent = String.fromCharCode(10148);
+send.title = "Send";
+</script>
+"""
+
+SCRIPT += """
+<style>
+#chat { min-height: 0; }
+#chat[data-date]::before { content: attr(data-date); align-self: center; background: #fff; font-size: 12px; color: #54656f; padding: 4px 10px; border-radius: 8px; }
+.msg[data-time]::after { content: attr(data-time); display: block; text-align: right; font-size: 11px; color: #667781; letter-spacing: 0; }
+.msg.user[data-time]::after { content: attr(data-time) " " var(--tick); color: #3a9fd0; }
+#form { gap: 8px; padding: 8px; flex-shrink: 0; }
+.pill { flex: 1; min-width: 0; display: flex; align-items: center; background: #fff; border-radius: 26px; padding: 0 8px; }
+#form .pill input { flex: 1; min-width: 0; border: 0; padding: 13px 8px; }
+#form .pill button { background: none; border: 0; padding: 0 6px; font-size: 20px; cursor: pointer; }
+.emojis { position: fixed; bottom: 70px; background: #fff; border-radius: 12px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.emojis button { background: none; border: 0; font-size: 22px; cursor: pointer; }
+</style>
+<script>
+(() => {
+  const icon = code => String.fromCodePoint(code);
+  const showMessage = show;
+  show = function (m) {
+    const div = showMessage(m);
+    const when = m.time ? new Date(m.time.replace(" ", "T") + "Z") : new Date();
+    div.dataset.time = when.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+    if (!chat.dataset.date) chat.dataset.date = when.toLocaleDateString([], {day: "numeric", month: "short", year: "numeric"});
+    return div;
+  };
+  const make = (code, title, action) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = icon(code); b.title = title; b.onclick = action;
+    return b;
+  };
+  const clip = form.querySelector("button[type=button]");
+  const send = form.querySelector("button:last-child");
+  const panel = document.createElement("div");
+  panel.className = "emojis"; panel.hidden = true;
+  [128522, 128077, 128591, 127881, 128640, 129300].forEach(code =>
+    panel.append(make(code, "Insert emoji", () => { box.value += icon(code); panel.hidden = true; refresh(); box.focus(); })));
+  const pill = document.createElement("div");
+  pill.className = "pill";
+  const camera = make(128247, "Camera", () => alert("Photos are not supported. Please attach your resume as PDF or Word."));
+  clip.title = "Attach resume (PDF or Word)";
+  pill.append(make(128578, "Emoji", () => { panel.hidden = !panel.hidden; }), box, clip, camera);
+  form.insertBefore(pill, send);
+  document.body.append(panel);
+  function refresh() {
+    const typing = box.value.trim() !== "";
+    send.textContent = icon(typing ? 10148 : 127908);
+    send.title = typing ? "Send" : "Speak";
+  }
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  send.addEventListener("click", e => {
+    if (box.value.trim()) return;
+    e.preventDefault();
+    if (!Speech) return alert("Voice typing works in Chrome.");
+    const listener = new Speech();
+    listener.lang = "en-IN";
+    listener.onresult = r => { box.value = r.results[0][0].transcript; refresh(); };
+    listener.onend = () => { box.placeholder = "Type a message"; };
+    box.placeholder = "Listening...";
+    listener.start();
+  });
+  box.addEventListener("input", refresh);
+  form.addEventListener("submit", () => setTimeout(refresh, 0));
+  refresh();
+})();
+</script>
+"""
+
+_register = register
+
+
+def register(app, database):
+    """Also send each saved message's time with the chat history."""
+    _register(app, database)
+
+    @app.after_request
+    def add_times(response):
+        if request.path == "/history" and response.status_code == 200:
+            db = database()
+            times = db.execute("SELECT time FROM messages WHERE user=? ORDER BY rowid",
+                               (request.args["user"],)).fetchall()
+            db.close()
+            items = response.get_json()
+            for item, row in zip(items, times):
+                item["time"] = row[0]
+            response.set_data(json.dumps(items))
+        return response
+
+SCRIPT += """
+<style>
+#chat { background: #efeae2 url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='%23d8cfc2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M14 16h30v20H28l-8 8v-8h-6z'/><path d='M92 12l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z'/><path d='M148 34c-12-9-16-16-11-21 4-4 9-2 11 2 2-4 7-6 11-2 5 5 1 12-11 21z'/><path d='M20 78h22v14a11 11 0 0 1-22 0zm22 3c9-2 9 12 0 10'/><path d='M78 88l36-16-12 34-8-12zm16 6l20-22'/><circle cx='150' cy='88' r='15'/><path d='M143 93q7 7 14 0M145 83v1M155 83v1'/><path d='M16 134q14-8 24 0 10-8 24 0v28q-14-8-24 0-10-8-24 0zm24 0v28'/><path d='M96 140v-14l18-4v14'/><circle cx='91' cy='140' r='5'/><circle cx='109' cy='136' r='5'/><rect x='134' y='132' width='34' height='24' rx='5'/><circle cx='151' cy='144' r='7'/><path d='M60 52l10 10M70 52L60 62M126 62h12M72 162h10M170 60v10'/></svg>"); }
+header { padding-left: 90px; background: #075e54 url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'><path d='M20 12H5m6-7-7 7 7 7'/></svg>") 10px center / 22px no-repeat; }
+header::before { left: 40px; }
+#form button[title=Emoji], #form button[title=Camera], #form button[title^=Attach] { width: 36px; height: 44px; font-size: 0; background: center / 25px no-repeat; }
+#form button[title=Emoji] { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354656f' stroke-width='1.8' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M7.5 14q4.500 5 9 0M9 9v1M15 9v1'/></svg>"); }
+#form button[title^=Attach] { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354656f' stroke-width='1.8' stroke-linecap='round'><path d='M17 7v10a5 5 0 0 1-10 0V6a3.5 3.5 0 0 1 7 0v10a2 2 0 0 1-4 0V7'/></svg>"); }
+#form button[title=Camera] { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2354656f'><path fill-rule='evenodd' d='M8.5 4h7l1.8 2.5H21a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.500H3A1.5 1.5 0 0 1 1.5 19V8A1.5 1.5 0 0 1 3 6.500h3.700zM12 8.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 1 0 0-9z'/></svg>"); }
+#form button[title=Speak], #form button[title=Send] { width: 48px; height: 48px; flex-shrink: 0; font-size: 0; background: #008069 center / 24px no-repeat; }
+#form button[title=Speak] { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'><rect x='9' y='2.5' width='6' height='12' rx='3' fill='white'/><path d='M5.5 11a6.500 6.500 0 0 0 13 0M12 18v3.5'/></svg>"); }
+#form button[title=Send] { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'><path d='M3 20.500 21.500 12 3 3.500v6.600L15 12 3 13.900z'/></svg>"); }
+</style>
+"""
+
+SCRIPT += """
+<style>
+#chat { background-size: 110px 110px; }
+.msg small { display: none; }
+.msg.open small { display: block; }
+.msg.assistant:has(small) { cursor: pointer; }
+.msg.assistant:has(small)[data-time]::after { content: "tap for details - " attr(data-time); }
+</style>
+<script>
+chat.addEventListener("click", e => {
+  if (e.target.closest("button, a")) return;
+  const bubble = e.target.closest(".msg.assistant");
+  if (bubble) bubble.classList.toggle("open");
+});
+</script>
+"""
+
+SCRIPT += """
+<style>
+.msg.assistant:has(small)[data-time]::after { content: attr(data-time); }
+.msg.assistant:has(.fb) { margin-bottom: 36px; }
+.msg .fb { position: absolute; top: calc(100% + 4px); margin: 0; width: 34px; height: 30px; padding: 0; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); font-size: 17px; cursor: pointer; }
+.msg .fb:nth-of-type(1) { left: 4px; }
+.msg .fb:nth-of-type(2) { left: 42px; }
+.msg .fb:nth-of-type(3) { left: 80px; }
+.msg .fb.on { background: #c6f0d8; box-shadow: 0 0 0 2px #008069; }
+</style>
+"""
