@@ -663,3 +663,9 @@ body form#form { background: transparent !important; position: relative; z-index
 .msg.user::before { border-top-color: #e6fbc8; }
 </style>
 """
+
+SCRIPT += """
+<style>
+.msg.user[data-time]::after { content: attr(data-time) !important; color: #667781 !important; padding-right: 20px; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12' fill='none' stroke='%2353bdeb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M1 6.500 4.500 10 11.500 2M7.500 9 8.500 10 16.500 2'/></svg>") right center / 17px 12px no-repeat; }
+</style>
+"""
