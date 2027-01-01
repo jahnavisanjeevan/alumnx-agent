@@ -518,3 +518,11 @@ body { margin: 0 auto !important; }
 header + div { display: none !important; }
 </style>
 """
+
+SCRIPT += """
+<style>
+body { margin: 0 auto !important; }
+body:not(.list) header + div { display: none !important; }
+body.list header + div { display: flex !important; }
+</style>
+"""
