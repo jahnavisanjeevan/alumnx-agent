@@ -204,7 +204,7 @@ header small { font-weight: 400; font-size: 12px; }
 .msg.assistant { border-top-left-radius: 0; }
 .msg.user::before { left: auto; right: -8px; border-left: 0; border-top-color: #d9fdd3; border-right: 8px solid transparent; }
 .msg.user::after { content: var(--tick); display: block; text-align: right; font-size: 11px; color: #34b7f1; letter-spacing: -3px; }
-#form { background: #f0f2f5; align-items: center; }
+#form { background: transparent; align-items: center; }
 #form input { border-radius: 24px; outline: none; }
 #form button[type=button] { background: none; color: #54656f; font-size: 22px; padding: 0 6px; }
 #form button:last-child { width: 46px; height: 46px; border-radius: 50%; padding: 0; font-size: 20px; background: #00a884; }
@@ -646,6 +646,37 @@ SCRIPT += """
     if (m.role === "assistant" && m.text.includes("/jobs/")) setTimeout(() => { cards(div, m.text); chat.scrollTop = chat.scrollHeight; });
     return div;
   };
+})();
+</script>
+"""
+
+SCRIPT += """
+<style>
+#form { background: transparent !important; position: relative; z-index: 5; margin-top: -68px; padding: 8px 8px 12px; }
+#chat { padding-bottom: 80px !important; }
+.pill, #form button[title=Speak], #form button[title=Send] { box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+</style>
+"""
+
+SCRIPT += """
+<style>
+body #form, body form#form { background: none !important; border: 0 !important; box-shadow: none !important; margin-top: -72px !important; position: relative; z-index: 5; }
+body #chat { padding-bottom: 84px !important; }
+</style>
+"""
+
+SCRIPT += """
+<script>
+(() => {
+  /* FLOATBAR */
+  const look = getComputedStyle(chat);
+  document.documentElement.style.background = "#efeae2";
+  document.body.style.background = "#efeae2 " + look.backgroundImage;
+  document.body.style.backgroundSize = look.backgroundSize;
+  chat.style.setProperty("background", "transparent", "important");
+  chat.style.setProperty("padding-bottom", "14px", "important");
+  form.style.setProperty("background", "transparent", "important");
+  form.style.setProperty("margin-top", "0", "important");
 })();
 </script>
 """
