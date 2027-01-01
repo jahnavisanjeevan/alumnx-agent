@@ -346,3 +346,60 @@ SCRIPT += """
 .msg .fb.on { background: #c6f0d8; box-shadow: 0 0 0 2px #008069; }
 </style>
 """
+
+SCRIPT += """
+<style>
+.emojis { bottom: 72px; width: min(360px, 92vw); box-sizing: border-box; }
+.emoji-tabs { display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+.emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); height: 240px; overflow-y: auto; align-content: start; }
+.emojis button { font-size: 22px; padding: 4px 0; border-radius: 6px; }
+.emojis button:hover, .emoji-tabs button.on { background: #e9edef; }
+</style>
+<script>
+(() => {
+  const panel = document.querySelector(".emojis");
+  const isEmoji = new RegExp(String.fromCharCode(92) + "p{Emoji_Presentation}", "u");
+  const groups = [
+    [[128512, 128580], [129296, 129327], [129392, 129398]],
+    [[128070, 128080], [129304, 129311], [128581, 128591], [128102, 128120], [128170, 128170]],
+    [[128000, 128062], [129408, 129454], [127793, 127811]],
+    [[127812, 127871], [129360, 129391]],
+    [[127880, 127940], [127942, 127946], [128640, 128676], [127968, 127984]],
+    [[128161, 128253], [128083, 128101]],
+    [[128147, 128159], [129505, 129505], [11088, 11088], [10024, 10024], [9989, 9989], [10060, 10060], [128175, 128175]]
+  ];
+  const tabs = document.createElement("div");
+  tabs.className = "emoji-tabs";
+  const grid = document.createElement("div");
+  grid.className = "emoji-grid";
+  const button = (text, action) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = text; b.onclick = action;
+    return b;
+  };
+  const insert = emoji => {
+    box.setRangeText(emoji, box.selectionStart, box.selectionEnd, "end");
+    box.dispatchEvent(new Event("input"));
+  };
+  const open = (ranges, tab) => {
+    grid.textContent = "";
+    for (const [from, to] of ranges)
+      for (let code = from; code <= to; code++) {
+        const emoji = String.fromCodePoint(code);
+        if (isEmoji.test(emoji)) grid.append(button(emoji, () => insert(emoji)));
+      }
+    [...tabs.children].forEach(t => t.classList.toggle("on", t === tab));
+  };
+  [128512, 128077, 128054, 127828, 9917, 128161, 10084].forEach((code, n) => {
+    const tab = button(String.fromCodePoint(code), () => open(groups[n], tab));
+    if (code === 10084) tab.textContent += String.fromCharCode(65039);
+    tabs.append(tab);
+  });
+  panel.textContent = "";
+  panel.append(tabs, grid);
+  open(groups[0], tabs.firstChild);
+  chat.addEventListener("click", () => { panel.hidden = true; });
+  form.addEventListener("submit", () => { panel.hidden = true; });
+})();
+</script>
+"""
