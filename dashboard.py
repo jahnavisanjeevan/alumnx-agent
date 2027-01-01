@@ -511,3 +511,10 @@ body.list header + div option { padding: 14px; border-bottom: 1px solid #eee; }
 })();
 </script>
 """
+
+SCRIPT += """
+<style>
+body { margin: 0 auto !important; }
+header + div { display: none !important; }
+</style>
+"""
