@@ -526,3 +526,56 @@ body:not(.list) header + div { display: none !important; }
 body.list header + div { display: flex !important; }
 </style>
 """
+
+SCRIPT += """
+<style>
+.dots { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #fff; font-size: 24px; padding: 4px 12px; cursor: pointer; }
+.menu { position: fixed; z-index: 30; background: #fff; border-radius: 8px; box-shadow: 0 3px 12px rgba(0,0,0,.25); padding: 6px 0; min-width: 210px; }
+.menu button { display: block; width: 100%; text-align: left; background: none; color: #111b21; border: 0; border-radius: 0; padding: 11px 20px; font-size: 14.5px; cursor: pointer; }
+.menu button:hover { background: #f0f2f5; }
+</style>
+<script>
+(() => {
+  const header = document.querySelector("header");
+  const dots = document.createElement("button");
+  dots.type = "button";
+  dots.className = "dots";
+  dots.title = "Menu";
+  dots.textContent = String.fromCodePoint(8942);
+  const menu = document.createElement("div");
+  menu.className = "menu";
+  menu.hidden = true;
+  const item = (label, action) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.onclick = () => { menu.hidden = true; action(); };
+    menu.append(b);
+  };
+  item("New chat", () => { localStorage.setItem("user", crypto.randomUUID()); location.reload(); });
+  item("Previous chats", () => document.body.classList.add("list"));
+  item("Search", () => {
+    const word = (prompt("Search messages (leave empty to show all)") || "").toLowerCase();
+    chat.querySelectorAll(".msg").forEach(m => { m.style.display = m.textContent.toLowerCase().includes(word) ? "" : "none"; });
+  });
+  item("Token usage and cost", () => header.classList.toggle("cost"));
+  item("Export chat", () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([chat.innerText], {type: "text/plain"}));
+    link.download = "chat.txt";
+    link.click();
+  });
+  item("Dashboard", () => window.open("/dashboard", "_blank"));
+  dots.onclick = e => {
+    e.stopPropagation();
+    const box = header.getBoundingClientRect();
+    menu.style.top = box.bottom - 8 + "px";
+    menu.style.right = window.innerWidth - box.right + 8 + "px";
+    menu.hidden = !menu.hidden;
+  };
+  document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.hidden = true; });
+  header.append(dots);
+  document.body.append(menu);
+})();
+</script>
+"""
