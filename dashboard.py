@@ -601,3 +601,51 @@ def build(rows):
             out.append((asked.get(user, "")[:60], u["stage"], u["input"], u["output"], f"${u['cost']:.6f}"))
     return _build(rows) + table("Stage-wise usage per question",
                                 ("Question", "Stage", "Input", "Output", "Cost"), out[::-1][:30])
+
+SCRIPT += """
+<style>
+.job { display: flex; gap: 10px; border: 1px solid #e9edef; border-radius: 8px; padding: 10px; margin: 6px 0; white-space: normal; }
+.job .info { flex: 1; min-width: 0; }
+.job b { display: block; color: #1a0dcc; }
+.job .co, .job .more { font-size: 12px; color: #54656f; }
+.job .more { margin-top: 4px; }
+.job a { color: #1a0dcc; font-weight: 600; font-size: 12.5px; text-decoration: none; white-space: nowrap; align-self: center; }
+</style>
+<script>
+(() => {
+  const NL = String.fromCharCode(10);
+  const el = (tag, name, text) => {
+    const node = document.createElement(tag);
+    node.className = name;
+    node.textContent = text || "";
+    return node;
+  };
+  function cards(div, text) {
+    const keep = [...div.children].filter(n => n.matches("small, .fb"));
+    div.textContent = "";
+    for (const block of text.split(NL + NL)) {
+      const lines = block.split(NL);
+      const url = lines[lines.length - 1];
+      if (lines.length < 2 || !url.startsWith("http")) { div.append(el("div", "", block)); continue; }
+      const head = lines[0].slice(lines[0].indexOf(". ") + 2);
+      const cut = head.lastIndexOf(" - ");
+      const info = el("div", "info");
+      info.append(el("b", "", cut > 0 ? head.slice(0, cut) : head), el("div", "co", cut > 0 ? head.slice(cut + 3) : ""));
+      lines.slice(1, -1).filter(x => x !== "Missing: none").forEach(x => info.append(el("div", "more", x)));
+      const link = el("a", "", "View Job " + String.fromCodePoint(8599));
+      link.href = url; link.target = "_blank"; link.rel = "noopener";
+      const card = el("div", "job");
+      card.append(el("span", "", String.fromCodePoint(128188)), info, link);
+      div.append(card);
+    }
+    div.append(...keep);
+  }
+  const previous = show;
+  show = function (m) {
+    const div = previous(m);
+    if (m.role === "assistant" && m.text.includes("/jobs/")) setTimeout(() => { cards(div, m.text); chat.scrollTop = chat.scrollHeight; });
+    return div;
+  };
+})();
+</script>
+"""
