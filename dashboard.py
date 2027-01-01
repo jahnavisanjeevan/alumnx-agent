@@ -579,3 +579,25 @@ SCRIPT += """
 })();
 </script>
 """
+
+SCRIPT += """
+<style>
+.msg small, .msg.open small { display: none !important; }
+.msg.assistant[data-time]::after { content: attr(data-time) !important; }
+</style>
+"""
+
+_build = build
+
+
+def build(rows):
+    """Add stage-wise usage for recent questions to the dashboard."""
+    asked, out = {}, []
+    for user, role, text, info, time in rows:
+        if role == "user":
+            asked[user] = text
+            continue
+        for u in json.loads(info).get("usage", []):
+            out.append((asked.get(user, "")[:60], u["stage"], u["input"], u["output"], f"${u['cost']:.6f}"))
+    return _build(rows) + table("Stage-wise usage per question",
+                                ("Question", "Stage", "Input", "Output", "Cost"), out[::-1][:30])
