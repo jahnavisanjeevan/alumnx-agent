@@ -694,3 +694,20 @@ SCRIPT += """
 .msg.user[data-time]::after { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 11' fill='none' stroke='%2353bdeb' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M1.500 6 4.500 9 10.500 1.500M7 8.200 7.800 9 13.800 1.500'/></svg>") right center / 16px 11px no-repeat !important; }
 </style>
 """
+
+_before_conversations = build
+
+
+def build(rows):
+    """Add input, output and cost by stage for each conversation."""
+    totals = {}
+    for user, role, text, info, time in rows:
+        if role == "assistant":
+            for u in json.loads(info).get("usage", []):
+                row = totals.setdefault((user[:8], u["stage"]), [0, 0, 0.0])
+                row[0] += u["input"]
+                row[1] += u["output"]
+                row[2] += u["cost"]
+    out = [(chat_id, stage, i, o, f"${c:.6f}") for (chat_id, stage), (i, o, c) in totals.items()]
+    return _before_conversations(rows) + table(
+        "Conversation usage by stage", ("ID", "Stage", "Input", "Output", "Cost"), out)
