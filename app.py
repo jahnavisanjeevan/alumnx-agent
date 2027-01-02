@@ -220,7 +220,7 @@ def chat():
             ids = (main + [n for n in ids if n not in main])[:3]
         print('sections:', [CHUNKS[n][0] for n in ids])
         missing = []
-        found = re.search('(?:find|search|show)(.*)jobs', question, re.I)
+        found = re.match('(?:find|search)(.*)jobs', question, re.I)
         keyword = keyword or (found.group(1).strip() if found else '')
         if keyword:
             ids = []

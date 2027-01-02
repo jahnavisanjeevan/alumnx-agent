@@ -688,3 +688,9 @@ SCRIPT += """
 .msg.user[data-time]::after { color: #667781 !important; padding-right: 19px !important; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' fill='none' stroke='%2334b7f1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M1 6.500 4.500 10 11 2M6 9 7 10 14.500 2'/></svg>") right center / 16px 12px no-repeat !important; }
 </style>
 """
+
+SCRIPT += """
+<style>
+.msg.user[data-time]::after { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 11' fill='none' stroke='%2353bdeb' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M1.500 6 4.500 9 10.500 1.500M7 8.200 7.800 9 13.800 1.500'/></svg>") right center / 16px 11px no-repeat !important; }
+</style>
+"""
