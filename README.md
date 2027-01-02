@@ -71,3 +71,25 @@ Open http://127.0.0.1:5050. The dashboard username is `admin`.
 Tap a reply to see its source, tokens and cost.
 
 Stage-wise tokens and cost are on the dashboard. Source sections are recorded but hidden in the chat.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    U[Web chat] --> F[Flask app]
+    F -->|question| R[Router: Flash-Lite]
+    R -->|search_knowledge_base| K[Up to 3 sections] --> A[Answer: Flash-Lite]
+    R -->|search_jobs_by_keyword| J[Alumnx Jobs MCP]
+    F -->|resume| J
+    J --> N[Re-rank and explain: Flash-Lite]
+    A --> D[(Supabase)]
+    N --> D
+    D --> B[Admin dashboard]
+```
+
+## Why these choices
+- **Customer problem:** visitors need reliable answers about Alumnx and jobs that fit their resume.
+- **Two small calls instead of sending everything:** the router picks only what the answer needs, which lowers cost.
+- **No vector database:** the Knowledge Base is small and has clear headings.
+- **Own ranking:** portal results are re-ranked, with matched skills, missing skills and a reason.
+- **Code:** app.py (chat and jobs), extras.py (tools and retries), dashboard.py (analytics and interface), pg.py (database).
